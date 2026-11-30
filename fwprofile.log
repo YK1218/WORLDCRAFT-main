@@ -1,0 +1,31 @@
+﻿fwprofile 11/30/2026 20:24:54
+
+===== Profiles (ActiveStore) =====
+
+Name    Enabled DefaultInboundAction AllowInboundRules AllowLocalFirewallRules NotifyOnListen
+----    ------- -------------------- ----------------- ----------------------- --------------
+Domain     True                Block              True                    True           True
+Private    True                Block              True                    True           True
+Public     True                Block              True                    True           True
+
+
+
+
+===== Profiles (PersistentStore) =====
+
+Name    Enabled DefaultInboundAction AllowInboundRules AllowLocalFirewallRules NotifyOnListen
+----    ------- -------------------- ----------------- ----------------------- --------------
+Domain     True        NotConfigured     NotConfigured           NotConfigured           True
+Private    True        NotConfigured     NotConfigured           NotConfigured           True
+Public     True        NotConfigured     NotConfigured           NotConfigured           True
+
+
+
+
+===== Group policy store (domain/GPO overrides) =====
+
+
+===== Python allow rules: scope =====
+python.exe dir=Inbound action=Allow profile=Public enabled=True remote=Any local=Any iftype=Any edge=DeferToUser
+python.exe dir=Inbound action=Allow profile=Public enabled=True remote=Any local=Any iftype=Any edge=DeferToUser
+(end)

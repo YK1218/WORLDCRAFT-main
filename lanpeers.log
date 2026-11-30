@@ -1,0 +1,20 @@
+﻿lanpeers 11/30/2026 20:19:59
+me=192.168.1.39 gateway=192.168.1.1 subnet=192.168.1.0/24
+
+===== Answered ping =====
+192.168.1.1  3 ms
+192.168.1.33  99 ms
+192.168.1.36  144 ms
+192.168.1.39  0 ms
+
+===== ARP neighbours on Wi-Fi (devices the laptop can see at layer 2) =====
+
+IPAddress    LinkLayerAddress      State
+---------    ----------------      -----
+192.168.1.36 C6-1C-BD-95-F5-50 Reachable
+192.168.1.33 1A-6D-D1-C9-27-DD Reachable
+192.168.1.1  98-9D-B2-E4-64-83 Reachable
+
+
+
+(end)

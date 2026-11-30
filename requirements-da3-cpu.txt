@@ -1,0 +1,13 @@
+# Lean Depth Anything 3 inference dependencies for CPU-only WORLDCRAFT use.
+# Install CPU PyTorch separately, then install depth-anything-3 with --no-deps.
+numpy<2
+addict
+einops
+e3nn
+evo
+huggingface-hub
+omegaconf
+plyfile
+requests
+safetensors
+typer>=0.9.0

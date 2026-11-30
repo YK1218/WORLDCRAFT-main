@@ -1,0 +1,42 @@
+﻿secdiag 11/30/2026 20:17:47
+
+===== Firewall products (Security Center) =====
+McAfee  state=0x042000  exe=C:\Program Files\McAfee\wps\1.40.161.1\mc-run-dll-v1002.exe
+
+===== Antivirus products =====
+Windows Defender  state=0x060100
+McAfee  state=0x042000
+
+===== McAfee services =====
+
+ Status Name              DisplayName           
+ ------ ----              -----------           
+Running McAfee WebAdvisor McAfee WebAdvisor     
+Running mc-fw-host        McAfee Framework Host 
+Stopped mc-wps-update     McAfee Software Update
+
+
+
+
+===== Windows Defender Firewall service =====
+
+ Status Name   DisplayName              
+ ------ ----   -----------              
+Running mpssvc Windows Defender Firewall
+
+
+
+
+===== Active firewall store profile settings =====
+
+Name    Enabled DefaultInboundAction
+----    ------- --------------------
+Domain     True                Block
+Private    True                Block
+Public     True                Block
+
+
+
+
+===== Block rules (inbound, enabled) mentioning python or 8000 =====
+(end)

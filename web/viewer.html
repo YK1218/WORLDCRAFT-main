@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WorldCraft Viewer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M4 22 16 28 28 22 28 10 16 4 4 10Z%22 fill=%22none%22 stroke=%22%234FD1C5%22 stroke-width=%223%22/%3E%3Cpath d=%22M16 16 28 10M16 16 4 10M16 16V28%22 stroke=%22%23FF8A3D%22 stroke-width=%223%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=JetBrains+Mono:wght@400;500;700&family=Public+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "/static/vendor/three/build/three.module.js", "three/addons/": "/static/vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">WorldCraft <span>Live</span></a>
+    <nav>
+      <a href="/">Scan</a>
+      <a href="/viewer" aria-current="page">Saved models</a>
+    </nav>
+  </header>
+
+  <main class="viewer">
+    <aside class="scan-list" id="scanList" aria-label="Saved scans">
+      <h2 class="panel-title">Scans</h2>
+      <p class="fine" id="listEmpty" hidden>No scans yet. <a href="/">Scan a room</a> first.</p>
+    </aside>
+
+    <section class="stage" aria-label="3D model">
+      <div class="stage-host" id="stage3d"></div>
+      <div class="overlay-msg" id="stageMsg">Pick a scan on the left.</div>
+
+      <div class="toolbar glass" id="toolbar" hidden>
+        <span class="look-seg" id="lookSeg" role="radiogroup" aria-label="Look" hidden>
+          <button class="toggle" data-look="shapes" aria-pressed="true" title="Room and objects as simple geometric shapes">Shapes</button>
+          <button class="toggle" data-look="clean" aria-pressed="false" title="Clean walls and floor, the real scanned objects">Clean</button>
+          <button class="toggle" data-look="scan" aria-pressed="false" title="Everything as scanned">Scan</button>
+        </span>
+        <button class="toggle" id="tintBtn" aria-pressed="false" hidden title="Give every object its own colour">Colour by object</button>
+        <button class="toggle" data-layer="mesh" aria-pressed="true">Scanned mesh</button>
+        <button class="toggle" data-layer="points" aria-pressed="false">Points</button>
+        <button class="toggle" data-layer="cams" aria-pressed="false">Camera path</button>
+        <button class="toggle" data-layer="objects" aria-pressed="true">Object boxes</button>
+        <button class="toggle" data-layer="coverage" aria-pressed="false">Unscanned areas</button>
+        <button class="toggle" id="ceilBtn" aria-pressed="false" title="Show the ceiling (hidden so you can see in)">Ceiling</button>
+        <button class="toggle" id="estBtn" aria-pressed="false" title="Floor the camera never saw, filled in flat">Show estimated floor</button>
+        <button class="toggle" data-layer="grid" aria-pressed="true">Floor grid</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="toggle" id="undoBtn" hidden title="Undo the last change (move, colour, added or removed furniture)">Undo</button>
+        <button class="toggle" id="resetBtn" hidden title="Every object back where it was scanned, in its own colours">Reset layout</button>
+        <button class="toggle toggle-add" id="addBtn" hidden title="Add furniture from a product photo or screenshot">+ Add furniture</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="toggle" id="fitBtn">Fit</button>
+        <button class="toggle" id="topBtn">Top view</button>
+      </div>
+
+      <div class="sel-card glass" id="selCard" hidden>
+        <p class="sel-title" id="selTitle"></p>
+        <p class="sel-sub" id="selSub"></p>
+        <div class="sel-actions">
+          <button class="btn" id="rotLeft" title="Turn left 15° (Shift+R)">⟲ 15°</button>
+          <button class="btn" id="rotRight" title="Turn right 15° (R)">⟳ 15°</button>
+        </div>
+        <div class="sel-paint">
+          <span class="sel-label">Colour</span>
+          <div class="swatches" id="swatches" role="group" aria-label="Paint it"></div>
+          <div class="sel-paint-row">
+            <label class="color-pick" title="Any colour"><input type="color" id="colorPick" aria-label="Pick any colour"><span id="colorHex">#000000</span></label>
+            <button class="btn btn-quiet" id="colorReset" title="Back to the colours in the scan">Original</button>
+            <button class="btn btn-quiet btn-danger" id="removeBtn" title="Remove it from the room (Undo brings it back)">Remove</button>
+          </div>
+        </div>
+        <p class="sel-hint">Drag it to move it. Teal = fits, red = not allowed.</p>
+      </div>
+      <form class="chat glass" id="chat" hidden autocomplete="off">
+        <ol class="chat-log" id="chatLog" aria-live="polite"></ol>
+        <div class="chat-chips" id="chatChips"></div>
+        <div class="chat-row">
+          <input id="chatInput" maxlength="500" placeholder="Tell the room what to change: “make the bed navy”" aria-label="Tell the room what to change">
+          <button class="btn" id="chatSend" type="submit">Send</button>
+        </div>
+      </form>
+      <p class="arrange-hint glass" id="arrangeHint" hidden>Drag any object to move it · R turns it</p>
+      <div class="toast" id="toast" hidden></div>
+
+      <div class="info glass" id="info" hidden>
+        <p class="eyebrow" id="infoKind"></p>
+        <h1 id="infoTitle"></h1>
+        <div class="room-dims" id="infoDims"></div>
+        <details id="infoMore" open>
+          <summary>Details</summary>
+          <dl class="kv" id="infoKv"></dl>
+          <div class="downloads" id="downloads"></div>
+        </details>
+        <details id="objMore" open hidden>
+          <summary id="objTitle">Objects</summary>
+          <ol class="obj-list" id="objList"></ol>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="add-dlg" id="addDlg" aria-labelledby="addTitle">
+    <form id="addForm" method="dialog">
+      <h2 id="addTitle">Add furniture from a photo</h2>
+      <p class="fine">A product photo, or a screenshot from a shop's page. Crop it to the product for the cleanest cut-out.
+        The product is cut out, turned into a 3D model at its real size and put where it fits.</p>
+      <label class="drop" id="addDrop">
+        <input type="file" id="addFile" accept="image/*">
+        <img id="addPreview" alt="" hidden>
+        <span id="addDropText">Drop the image here, paste it (Ctrl+V), or click to choose</span>
+      </label>
+      <div class="add-grid">
+        <label>Name <input id="addName" maxlength="60" placeholder="e.g. Poäng armchair"></label>
+        <label>Kind
+          <select id="addKind">
+            <option value="auto">Work it out</option>
+            <option>chair</option><option>armchair</option><option>sofa</option><option>bed</option>
+            <option>table</option><option>coffee table</option><option>side table</option><option>desk</option>
+            <option>wardrobe</option><option>bookshelf</option><option>cabinet</option><option>tv unit</option>
+            <option>lamp</option><option>plant</option><option>stool</option><option>mirror</option><option>other</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="dims">
+        <legend>Size from the product page, in cm (leave empty to estimate)</legend>
+        <label>Width <input id="addW" type="number" min="1" max="600" step="any" inputmode="decimal"></label>
+        <label>Depth <input id="addD" type="number" min="1" max="600" step="any" inputmode="decimal"></label>
+        <label>Height <input id="addH" type="number" min="1" max="400" step="any" inputmode="decimal"></label>
+      </fieldset>
+      <p class="add-status" id="addStatus" role="status"></p>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="addCancel">Cancel</button>
+        <button type="submit" class="btn btn-go" id="addGo" disabled>Add to room</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/static/js/viewer.js"></script>
+</body>
+</html>

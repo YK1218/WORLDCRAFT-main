@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WorldCraft Live</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M4 22 16 28 28 22 28 10 16 4 4 10Z%22 fill=%22none%22 stroke=%22%234FD1C5%22 stroke-width=%223%22/%3E%3Cpath d=%22M16 16 28 10M16 16 4 10M16 16V28%22 stroke=%22%23FF8A3D%22 stroke-width=%223%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=JetBrains+Mono:wght@400;500;700&family=Public+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "/static/vendor/three/build/three.module.js", "three/addons/": "/static/vendor/three/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">WorldCraft <span>Live</span></a>
+    <span class="chip" id="engineChip"><span class="dot" id="engineDot" data-state="loading"></span><span id="engineText">Connecting to backend…</span></span>
+    <nav>
+      <a href="/" aria-current="page">Scan</a>
+      <a href="/viewer">Saved models</a>
+    </nav>
+  </header>
+  <div class="notice" id="mockNotice" hidden>Simulated room: no Depth Anything 3 GPU backend was found, so the 3D model is a built-in test room, not your camera. The README shows how to run the real model.</div>
+
+  <main class="capture">
+    <section class="cam-pane" aria-label="Camera">
+      <video id="video" playsinline muted autoplay></video>
+      <div class="cam-hud">
+        <div class="guide glass" id="guide" hidden>
+          <span class="guide-arrow" id="guideArrow" aria-hidden="true"><span id="guideGlyph">↑</span></span>
+          <span class="guide-body">
+            <span class="guide-text" id="guideText"></span>
+            <span class="guide-sub" id="guideSub"></span>
+          </span>
+          <span class="tilt" id="guideTilt" hidden></span>
+        </div>
+        <div class="sweep glass" id="sweepBox" hidden>
+          <canvas id="sweepStrip" aria-label="Sweep progress: one cell per photo direction, top row tilted up, bottom row tilted down"></canvas>
+        </div>
+        <div class="reticle" id="reticle" hidden></div>
+        <div class="target" id="targetDot" hidden><span id="targetGlyph"></span></div>
+        <div class="stats glass" id="stats" hidden>
+          <span id="statLabel">Room scanned</span>
+          <b id="statPercent">0%</b>
+          <span id="statFrames">0 keyframes</span>
+        </div>
+        <div class="flash glass" id="flash" hidden></div>
+        <div class="minimap-box glass" id="mapBox" hidden>
+          <canvas id="minimap" aria-label="Top view of the room. Up is the direction you faced when you started."></canvas>
+          <span class="map-north" aria-hidden="true">▲ start</span>
+        </div>
+        <div class="controls glass" id="controls" hidden>
+          <button class="btn" id="pauseBtn">Pause</button>
+          <button class="btn btn-primary" id="buildBtn" disabled>Build 3D model</button>
+          <a class="btn btn-go" id="openBtn" href="/viewer" hidden>Open model</a>
+        </div>
+
+        <div class="start-card" id="startCard">
+          <div class="inner glass">
+            <p class="eyebrow">Room capture</p>
+            <h1>Scan a room into 3D</h1>
+            <div class="seg" role="radiogroup" aria-label="Kind of scan">
+              <button class="seg-btn" role="radio" aria-checked="true" data-mode="quick">Quick<small>about 40 s, stand still</small></button>
+              <button class="seg-btn" role="radio" aria-checked="false" data-mode="full">Walk-around<small>slower, more detail</small></button>
+              <button class="seg-btn" role="radio" aria-checked="false" data-mode="photos">Photos<small>upload ones you took</small></button>
+            </div>
+            <div id="quickOpts">
+              <div class="seg seg-small" role="radiogroup" aria-label="Where you stand">
+                <button class="seg-btn" role="radio" aria-checked="true" data-spot="middle">Middle of the room<small>one full turn</small></button>
+                <button class="seg-btn" role="radio" aria-checked="false" data-spot="corner">In a corner<small>a third of a turn</small></button>
+              </div>
+              <ol class="steps" id="quickSteps"></ol>
+            </div>
+            <div id="fullOpts" hidden>
+              <p class="lede">Walk slowly around the room with the camera. Depth Anything 3 rebuilds the room every few frames, and orange shows what you haven't captured yet.</p>
+              <ol class="steps">
+                <li>Start at a corner, camera at chest height.</li>
+                <li>Follow the arrow: it points to the area that adds the most. The map in the corner shows what's still orange.</li>
+                <li>Sweep the floor and the ceiling too, then press <b>Build 3D model</b>.</li>
+              </ol>
+            </div>
+            <div id="photoOpts" hidden>
+              <p class="lede">Build the room from photos you already took, like the ones from your phone's camera app.
+                People and windows are masked out automatically.</p>
+              <ol class="steps">
+                <li>10–40 photos, each overlapping the next by about half. Walk along the room and turn slowly.</li>
+                <li>Include the floor in most photos, and every wall at least once.</li>
+              </ol>
+              <label class="file-pick"><input type="file" id="photoInput" accept="image/*" multiple>
+                <span id="photoCount">Choose photos…</span></label>
+              <p class="fine" id="photoProgress" hidden></p>
+            </div>
+            <button class="btn btn-primary" id="startBtn">Start camera</button>
+            <p class="fine">Frames go only to your own backend at <span id="hostName"></span>.</p>
+            <p class="error" id="startError" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="map-pane" aria-label="Live 3D room">
+      <div class="preview">
+        <div class="stage-host" id="preview3d"></div>
+        <div class="overlay-msg" id="previewMsg">The room appears here after the first few keyframes.</div>
+        <div class="legend glass">
+          <span><i style="--c: var(--scanned)"></i>Seen / your path</span>
+          <span><i style="--c: var(--missing)"></i>Not scanned yet</span>
+          <span><i style="--c: var(--weak)"></i>Seen from one angle</span>
+          <span><i style="--c: rgba(255, 138, 61, 0.4)"></i>Ceiling still missing (map)</span>
+          <span><i style="--c: #F4F1E8"></i>Object box</span>
+        </div>
+      </div>
+      <div class="result" id="result" hidden>
+        <p id="resultText"></p>
+        <div class="obj-strip" id="objStrip" aria-label="Objects found"></div>
+        <a class="btn btn-go" id="viewerLink" href="/viewer">Open &amp; rearrange</a>
+        <button class="btn" id="resumeBtn">Keep scanning</button>
+        <a class="fine-link" id="sheetLink" href="#" target="_blank" hidden>All object photos</a>
+      </div>
+      <div class="cover">
+        <div>
+          <h2>Coverage</h2>
+          <div class="meter"><span id="meter"></span></div>
+          <p class="big" id="percentBig">–</p>
+          <p class="fine">Share of the room's surfaces seen well, counting walls, floor and ceiling.</p>
+        </div>
+        <dl class="kv">
+          <dt>Well seen</dt><dd id="kvGood">–</dd>
+          <dt>One angle</dt><dd id="kvWeak">–</dd>
+          <dt>Unscanned</dt><dd id="kvFront">–</dd>
+          <dt>Frames</dt><dd id="kvFrames">–</dd>
+          <dt>Room</dt><dd id="kvRoom">–</dd>
+          <dt>Updated</dt><dd id="kvUpdate">–</dd>
+        </dl>
+      </div>
+      <ul class="log" id="log" aria-live="polite"></ul>
+    </aside>
+  </main>
+
+  <script type="module" src="/static/js/capture.js"></script>
+</body>
+</html>

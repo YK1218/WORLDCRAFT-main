@@ -1,0 +1,14 @@
+# Web server, geometry, mesh (works on any machine; with --engine mock no GPU is needed)
+fastapi>=0.110
+uvicorn[standard]>=0.29
+numpy<2
+pillow
+opencv-python<4.12  # 4.12+ needs numpy 2; DA3 needs numpy<2
+trimesh
+scikit-image
+scipy
+cryptography        # only for `python run.py --https`
+
+# Depth Anything 3 (on the GPU machine), see README:
+#   1. PyTorch with CUDA from https://pytorch.org/get-started/locally/
+#   2. pip install depth-anything-3

@@ -1,0 +1,68 @@
+﻿netdiag 11/30/2026 20:13:44  port=8000
+
+===== IPv4 addresses =====
+
+InterfaceAlias              IPAddress       PrefixLength PrefixOrigin AddressState
+--------------              ---------       ------------ ------------ ------------
+Local Area Connection* 2    169.254.123.220           16    WellKnown    Tentative
+Local Area Connection* 1    169.254.186.229           16    WellKnown    Tentative
+Wi-Fi                       192.168.1.39              24         Dhcp    Preferred
+McAfee VPN                  169.254.167.25            16    WellKnown    Tentative
+Ethernet                    169.254.75.222            16    WellKnown    Tentative
+Loopback Pseudo-Interface 1 127.0.0.1                  8    WellKnown    Preferred
+
+
+
+
+===== Adapters (up) =====
+
+Name  InterfaceDescription                                      MediaType     LinkSpeed
+----  --------------------                                      ---------     ---------
+Wi-Fi MediaTek Wi-Fi 6E MT7922 (RZ616) 160MHz Wireless LAN Card Native 802.11 351 Mbps 
+
+
+
+
+===== IP configuration (gateways) =====
+Wi-Fi: 192.168.1.39  gw 192.168.1.1
+
+===== Network profiles (Public blocks inbound unless a rule allows it) =====
+
+Name           InterfaceAlias NetworkCategory IPv4Connectivity
+----           -------------- --------------- ----------------
+Aditya-Yash-5G Wi-Fi                   Public         Internet
+
+
+
+
+===== Address run.py prints for the phone =====
+192.168.1.39
+
+===== Who is listening on port 8000 =====
+0.0.0.0:8000  pid 6444  C:\Users\Yash\AppData\Local\Programs\Python\Python312\python.exe
+
+===== Firewall profiles =====
+
+Name    Enabled DefaultInboundAction AllowLocalFirewallRules
+----    ------- -------------------- -----------------------
+Domain     True        NotConfigured           NotConfigured
+Private    True        NotConfigured           NotConfigured
+Public     True        NotConfigured           NotConfigured
+
+
+
+
+===== Inbound firewall rules for python / port =====
+python.exe | enabled=True action=Allow profile=Public program=C:\users\yash\appdata\local\programs\python\python312\python.exe proto=TCP port=Any
+python.exe | enabled=True action=Allow profile=Public program=C:\users\yash\appdata\local\programs\python\python312\python.exe proto=UDP port=Any
+python.exe | enabled=True action=Allow profile=Public program=C:\users\yash\appdata\local\python\pythoncore-3.14-64\python.exe proto=TCP port=Any
+python.exe | enabled=True action=Allow profile=Public program=C:\users\yash\appdata\local\python\pythoncore-3.14-64\python.exe proto=UDP port=Any
+
+===== .env (server settings) =====
+WORLDCRAFT_HOST=0.0.0.0
+WORLDCRAFT_PORT=8000
+WORLDCRAFT_HTTPS=1
+certs folder exists: True
+
+===== Local reachability =====
+192.168.1.39:8000 -> True

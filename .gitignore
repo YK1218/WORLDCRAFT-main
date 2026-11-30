@@ -1,0 +1,17 @@
+# your local settings and secrets
+.env
+
+# Python
+.venv/
+.venv-da3/
+__pycache__/
+*.pyc
+
+# scans, generated certificates
+scans/
+certs/
+.venv312/
+.python-install/
+.models/
+
+setup.log

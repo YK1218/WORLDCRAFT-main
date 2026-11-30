@@ -1,0 +1,25 @@
+# Depth Anything 3's runtime dependencies, WITHOUT torch/torchvision/xformers.
+# Use this on AMD (ROCm) so pip doesn't replace your AMD PyTorch with an NVIDIA build:
+#   pip install depth-anything-3 --no-deps
+#   pip install -r requirements-da3.txt
+# (xformers is optional in DA3; it falls back to plain PyTorch.)
+numpy<2
+addict
+einops
+evo
+e3nn
+huggingface-hub
+imageio
+moviepy==1.0.3
+omegaconf
+opencv-python
+pillow
+pillow-heif
+plyfile
+pycolmap
+requests
+safetensors
+trimesh
+typer>=0.9.0
+# SAM (Segment Anything) for exact object outlines; optional, the app works without it
+transformers
